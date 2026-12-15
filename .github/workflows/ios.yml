@@ -1,0 +1,138 @@
+# Monta o Timbicas Desk para iPhone (.ipa SEM assinatura) a partir do RustDesk oficial.
+# Baseado em flutter-build.yml / bridge.yml do RustDesk 1.5.5.
+name: Timbicas Desk iPhone
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+env:
+  RUSTDESK_TAG: "1.5.5"
+  RUST_VERSION: "1.75"
+  FLUTTER_VERSION: "3.24.5"
+  BRIDGE_FLUTTER_VERSION: "3.22.3"
+  CARGO_EXPAND_VERSION: "1.0.95"
+  FLUTTER_RUST_BRIDGE_VERSION: "1.80.1"
+  VCPKG_COMMIT_ID: "9e593bb18ea69cc5095e012465dcd675a822ed0d"
+
+jobs:
+  ponte:
+    name: ponte flutter-rust
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar RustDesk oficial
+        uses: actions/checkout@v4
+        with:
+          repository: rustdesk/rustdesk
+          ref: ${{ env.RUSTDESK_TAG }}
+          path: rd
+          submodules: recursive
+          persist-credentials: false
+      - name: Dependências
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y clang cmake curl gcc git g++ libclang-dev libgtk-3-dev llvm-dev nasm ninja-build pkg-config wget
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+          components: rustfmt
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.BRIDGE_FLUTTER_VERSION }}
+      - name: Ferramentas da ponte
+        working-directory: rd
+        run: |
+          cargo install cargo-expand --version ${{ env.CARGO_EXPAND_VERSION }} --locked
+          cargo install flutter_rust_bridge_codegen --version ${{ env.FLUTTER_RUST_BRIDGE_VERSION }} --features "uuid" --locked
+          sed -i -e 's/extended_text: 14.0.0/extended_text: 13.0.0/g' flutter/pubspec.yaml
+          if [ -f .github/patches/flutter_3.22_bridge_pubspec.lock.diff ]; then git apply .github/patches/flutter_3.22_bridge_pubspec.lock.diff; fi
+          pushd flutter && flutter pub get && popd
+      - name: Gerar ponte
+        working-directory: rd
+        run: |
+          ~/.cargo/bin/flutter_rust_bridge_codegen --rust-input ./src/flutter_ffi.rs --dart-output ./flutter/lib/generated_bridge.dart --c-output ./flutter/macos/Runner/bridge_generated.h
+          cp ./flutter/macos/Runner/bridge_generated.h ./flutter/ios/Runner/bridge_generated.h
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ponte
+          path: |
+            rd/src/bridge_generated.rs
+            rd/src/bridge_generated.io.rs
+            rd/flutter/lib/generated_bridge.dart
+            rd/flutter/lib/generated_bridge.freezed.dart
+            rd/flutter/macos/Runner/bridge_generated.h
+            rd/flutter/ios/Runner/bridge_generated.h
+
+  iphone:
+    name: montar ipa
+    needs: ponte
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar RustDesk oficial
+        uses: actions/checkout@v4
+        with:
+          repository: rustdesk/rustdesk
+          ref: ${{ env.RUSTDESK_TAG }}
+          path: rd
+          submodules: recursive
+          persist-credentials: false
+      - name: Dependências
+        run: brew install nasm yasm
+      - name: Cara da Timbicas (nome, ícone, servidor)
+        working-directory: rd
+        run: bash ../timbicas/aplicar.sh ios
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+      - name: Ajuste do Flutter (igual ao oficial)
+        run: |
+          cd $(dirname $(dirname $(which flutter)))
+          if [ -f "$GITHUB_WORKSPACE/rd/.github/patches/flutter_3.24.4_dropdown_menu_enableFilter.diff" ]; then
+            git apply "$GITHUB_WORKSPACE/rd/.github/patches/flutter_3.24.4_dropdown_menu_enableFilter.diff"
+          fi
+      - uses: lukka/run-vcpkg@v11
+        with:
+          vcpkgGitCommitId: ${{ env.VCPKG_COMMIT_ID }}
+          vcpkgDirectory: ${{ github.workspace }}/vcpkg
+      - name: Bibliotecas (vcpkg)
+        working-directory: rd
+        shell: bash
+        run: |
+          if ! $VCPKG_ROOT/vcpkg install --triplet arm64-ios --x-install-root="$VCPKG_ROOT/installed"; then
+            find "$VCPKG_ROOT/" -name "*.log" -newer vcpkg.json | head -20 | while read -r f; do echo "== $f"; tail -50 "$f"; done
+            exit 1
+          fi
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+          targets: aarch64-apple-ios
+          components: rustfmt
+      - uses: actions/download-artifact@v4
+        with:
+          name: ponte
+          path: rd
+      - name: Montar parte Rust
+        working-directory: rd
+        run: cargo build --locked --features flutter,hwcodec --release --target aarch64-apple-ios --lib
+      - name: Montar app
+        working-directory: rd/flutter
+        run: |
+          flutter pub get
+          flutter build ios --release --no-codesign
+      - name: Empacotar .ipa
+        run: |
+          APP=$(ls -d rd/flutter/build/ios/iphoneos/*.app | head -1)
+          echo "app: $APP"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleDisplayName" "$APP/Info.plist"
+          mkdir -p saida/Payload && cp -R "$APP" saida/Payload/
+          cd saida && zip -qry ../Timbicas-Desk.ipa Payload && cd ..
+          ls -la Timbicas-Desk.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Timbicas-Desk-ipa
+          path: Timbicas-Desk.ipa
