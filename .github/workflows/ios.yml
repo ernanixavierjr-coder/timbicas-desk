@@ -4,8 +4,6 @@ name: Timbicas Desk iPhone
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
 
 env:
   RUSTDESK_TAG: "1.5.5"
