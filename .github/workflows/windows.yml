@@ -50,6 +50,7 @@ jobs:
           channel: stable
           flutter-version: ${{ env.FLUTTER_VERSION }}
           architecture: x64
+          cache: true
       - name: Motor Flutter do RustDesk (igual ao oficial)
         run: |
           flutter precache --windows
@@ -73,10 +74,20 @@ jobs:
           toolchain: ${{ env.SCITER_RUST_VERSION }}
           targets: x86_64-pc-windows-msvc
           components: rustfmt
+      - name: Rust guardado
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rd -> target
+          key: win-${{ env.RUSTDESK_TAG }}
       - uses: lukka/run-vcpkg@v11
         with:
           vcpkgDirectory: C:\vcpkg
           vcpkgGitCommitId: ${{ env.VCPKG_COMMIT_ID }}
+      - name: Bibliotecas guardadas (vcpkg)
+        uses: actions/cache@v4
+        with:
+          key: vcpkg-win-${{ env.VCPKG_COMMIT_ID }}-${{ hashFiles('rd/vcpkg.json') }}-v1
+          path: C:\vcpkg\installed
       - name: Bibliotecas (vcpkg)
         working-directory: rd
         shell: bash
