@@ -9,6 +9,17 @@ sed -i.bak -E "s|^pub const RENDEZVOUS_SERVERS: .*|pub const RENDEZVOUS_SERVERS:
 grep -n -E "RENDEZVOUS_SERVERS|RS_PUB_KEY" "$C" | head -2
 grep -q "$KEY" "$C" || { echo "chave nao entrou"; exit 1; }
 if [[ "${1:-}" == "ios" ]]; then
+
+  # (16/12) link rustdesk://connection/new/ID com o app FECHADO: espera a tela ficar pronta antes de conectar
+  python3 - <<'PY'
+import pathlib
+p = pathlib.Path("flutter/lib/main.dart"); t = p.read_text()
+a = "  runApp(App());\n  await initUniLinks();\n}"
+assert t.count(a) == 1, "trecho do runMobileApp mudou"
+t = t.replace(a, "  runApp(App());\n  for (var i = 0; i < 60 && Get.context == null; i++) { await Future.delayed(const Duration(milliseconds: 100)); }\n  await Future.delayed(const Duration(milliseconds: 1200));\n  await initUniLinks();\n}")
+p.write_text(t); print("ok main.dart: espera a tela")
+PY
+  cp "$AQUI/timbicas-desk.svg" flutter/assets/icon.svg
   P=flutter/ios/Runner/Info.plist
   /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Timbicas Desk" "$P"
   /usr/libexec/PlistBuddy -c "Set :CFBundleName Timbicas Desk" "$P"
