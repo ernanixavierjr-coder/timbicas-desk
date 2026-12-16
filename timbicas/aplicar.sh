@@ -20,6 +20,14 @@ t = t.replace(a, "  runApp(App());\n  for (var i = 0; i < 60 && Get.context == n
 p.write_text(t); print("ok main.dart: espera a tela")
 PY
   cp "$AQUI/timbicas-desk.svg" flutter/assets/icon.svg
+  # logo escrita "Timbicas" (amarela) no topo, nas Configurações (assets/logo.png) e na tela de abertura
+  cp "$AQUI/logo-escrita.svg" flutter/assets/logo-escrita.svg
+  cp "$AQUI/logo.png" flutter/assets/logo.png
+  L=flutter/ios/Runner/Assets.xcassets/LaunchImage.imageset
+  for s in "" "@2x" "@3x"; do cp "$AQUI/LaunchImage$s.png" "$L/LaunchImage$s.png"; done
+  SB=flutter/ios/Runner/Base.lproj/LaunchScreen.storyboard
+  sed -i '' -e 's|<color key="backgroundColor" systemColor="systemBackgroundColor"/>|<color key="backgroundColor" red="0" green="0" blue="0" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>|' -e 's|<image name="LaunchImage" width="168" height="185"/>|<image name="LaunchImage" width="240" height="60"/>|' "$SB"
+  grep -c 'red="0" green="0" blue="0"' "$SB"
 
   # (16/12) cara da Timbicas: barras e botões pretos no lugar do azul; logo + "Timbicas Desk" no topo
   python3 - <<'PY'
@@ -37,7 +45,7 @@ p.write_text(t); print("ok common.dart: preto no lugar do azul")
 p = pathlib.Path("flutter/lib/mobile/pages/home_page.dart"); t = p.read_text()
 a = "    return Text(bind.mainGetAppNameSync());\n  }\n}"
 assert t.count(a) == 1, "titulo mudou"
-t = t.replace(a, "    return Row(mainAxisSize: MainAxisSize.min, children: [\n      SvgPicture.asset('assets/icon.svg', width: 30, height: 30),\n      const SizedBox(width: 10),\n      const Text('Timbicas Desk'),\n    ]);\n  }\n}")
+t = t.replace(a, "    return Row(mainAxisSize: MainAxisSize.min, children: [\n      SvgPicture.asset('assets/logo-escrita.svg', height: 24),\n      const SizedBox(width: 8),\n      const Text('Desk', style: TextStyle(color: Colors.white)),\n    ]);\n  }\n}")
 t = "import 'package:flutter_svg/flutter_svg.dart';\n" + t
 p.write_text(t); print("ok home_page.dart: logo e nome")
 PY
