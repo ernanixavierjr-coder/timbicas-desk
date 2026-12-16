@@ -38,6 +38,10 @@ troca("flutter/lib/mobile/pages/remote_page.dart", [
     ("    return BottomAppBar(\n      elevation: 10,\n      color: MyTheme.accent,", "    return BottomAppBar(\n      elevation: 10,\n      color: Color(0xFF000000),", 1),
     ("                    color: Colors.white,\n                  ),\n                  backgroundColor: MyTheme.accent,", "                    color: Colors.black,\n                  ),\n                  backgroundColor: MyTheme.accent,", 1),
 ])
+# iPhone: número do ID que se digita na tela Conexão sem o azul (usa a cor normal do texto: preto no claro, branco no escuro)
+troca("flutter/lib/mobile/pages/connection_page.dart", [
+    ("                          fontSize: 30,\n                          color: MyTheme.idColor,\n", "                          fontSize: 30,\n", 1),
+])
 # computador: barra de cima preta, abas sempre no estilo escuro, ícone da aba amarelo
 troca("flutter/lib/desktop/pages/desktop_tab_page.dart", [
     ("backgroundColor: Theme.of(context).colorScheme.background,", "backgroundColor: Color(0xFF000000),", 1),

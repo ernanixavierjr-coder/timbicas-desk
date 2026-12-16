@@ -39,13 +39,13 @@ a = "        Align(\n          alignment: Alignment.center,\n          child: lo
 assert t.count(a) == 1, "logo das configuracoes mudou"
 p.write_text(t.replace(a, "")); print("ok settings_page.dart: sem logo")
 PY
-  # logo Timbicas + "Desk" no topo da tela inicial
+  # logo Timbicas com DESK embaixo (amarela) no topo da tela inicial
   python3 - <<'PY'
 import pathlib
 p = pathlib.Path("flutter/lib/mobile/pages/home_page.dart"); t = p.read_text()
 a = "    return Text(bind.mainGetAppNameSync());\n  }\n}"
 assert t.count(a) == 1, "titulo mudou"
-t = t.replace(a, "    return Row(mainAxisSize: MainAxisSize.min, children: [\n      SvgPicture.asset('assets/logo-escrita.svg', height: 24),\n      const SizedBox(width: 8),\n      const Text('Desk', style: TextStyle(color: Colors.white)),\n    ]);\n  }\n}")
+t = t.replace(a, "    return Row(mainAxisSize: MainAxisSize.min, children: [\n      Image.asset('assets/logo_dark.png', height: 42),\n    ]);\n  }\n}")
 t = "import 'package:flutter_svg/flutter_svg.dart';\n" + t
 p.write_text(t); print("ok home_page.dart: logo e nome")
 PY
