@@ -17,6 +17,8 @@ troca(c, 'RwLock::new("RustDesk".to_owned())', f'RwLock::new("{NOME}".to_owned()
 troca("flutter/windows/runner/Runner.rc", '"RustDesk Remote Desktop"', f'"{NOME_BONITO}"', regex=False)
 troca("flutter/windows/runner/Runner.rc", 'VALUE "ProductName", "RustDesk"', f'VALUE "ProductName", "{NOME_BONITO}"', regex=False)
 troca("Cargo.toml", 'ProductName = "RustDesk"', f'ProductName = "{NOME_BONITO}"', regex=False)
+troca("libs/portable/Cargo.toml", 'ProductName = "RustDesk"', f'ProductName = "{NOME_BONITO}"', regex=False)
+troca("libs/portable/Cargo.toml", 'FileDescription = "RustDesk Remote Desktop"', f'FileDescription = "{NOME_BONITO}"', regex=False)
 troca("Cargo.toml", 'FileDescription = "RustDesk Remote Desktop"', f'FileDescription = "{NOME_BONITO}"', regex=False)
 
 # ícones
