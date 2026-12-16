@@ -1,6 +1,7 @@
 # Tema Timbicas (preto e amarelo) no RustDesk: rodar dentro da pasta do RustDesk. Serve para iPhone e Windows.
 # - azul vira amarelo Timbicas (#FFD041), com letra preta nos botões
-# - barras pretas; modo escuro é o padrão
+# - barras pretas; tema CLARO é o padrão
+# - logo Timbicas + DESK: preta no tema claro (logo_light.png), amarela no escuro (logo_dark.png)
 # - "Powered by RustDesk" some e no lugar aparece a logo Timbicas (assets/logo.png)
 import sys, pathlib, shutil
 AQUI = pathlib.Path(__file__).resolve().parent
@@ -27,10 +28,15 @@ troca("flutter/lib/common.dart", [
     # botão amarelo com letra preta
     ("        backgroundColor: MyTheme.accent,\n        shape:", "        backgroundColor: MyTheme.accent,\n        foregroundColor: Colors.black,\n        shape:", 1),
     ("        backgroundColor: MyTheme.accent,\n        foregroundColor: Colors.white,", "        backgroundColor: MyTheme.accent,\n        foregroundColor: Colors.black,", 1),
-    # modo escuro padrão (quem escolher "claro" nas configurações continua podendo)
-    ("      default:\n        return ThemeMode.system;\n    }\n  }\n}", "      default:\n        return ThemeMode.dark;\n    }\n  }\n}", 1),
+    # (16/12) tema CLARO padrão, a pedido do dono (quem escolher outro nas configurações continua podendo)
+    ("      default:\n        return ThemeMode.system;\n    }\n  }\n}", "      default:\n        return ThemeMode.light;\n    }\n  }\n}", 1),
     # tira o "Powered by RustDesk" (a logo Timbicas aparece logo abaixo, pelo loadLogo)
     ("  if (bind.mainGetBuildinOption(key: \"hide-powered-by-me\") == 'Y') {", "  if (true) {", 1),
+])
+# iPhone: barra de baixo da tela remota preta (ícones brancos) e botão redondo amarelo com seta preta
+troca("flutter/lib/mobile/pages/remote_page.dart", [
+    ("    return BottomAppBar(\n      elevation: 10,\n      color: MyTheme.accent,", "    return BottomAppBar(\n      elevation: 10,\n      color: Color(0xFF000000),", 1),
+    ("                    color: Colors.white,\n                  ),\n                  backgroundColor: MyTheme.accent,", "                    color: Colors.black,\n                  ),\n                  backgroundColor: MyTheme.accent,", 1),
 ])
 # computador: barra de cima preta, abas sempre no estilo escuro, ícone da aba amarelo
 troca("flutter/lib/desktop/pages/desktop_tab_page.dart", [
@@ -40,5 +46,5 @@ troca("flutter/lib/desktop/widgets/tabbar_widget.dart", [
     ("  static const light = TabbarTheme(", "  static const light = dark;\n  static const lightOriginal = TabbarTheme(", 1),
     ("unSelectedTabIconColor: Color.fromARGB(255, 30, 65, 98),", "unSelectedTabIconColor: Color(0x99FFD041),", 1),
 ])
-for nome in ["logo.png", "logo-escrita.svg"]:
+for nome in ["logo.png", "logo_light.png", "logo_dark.png", "logo-escrita.svg"]:
     shutil.copy(AQUI / nome, pathlib.Path("flutter/assets") / nome); print("ok", nome)

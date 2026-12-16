@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [".github/workflows/windows.yml", ".github/workflows/ponte.yml", "timbicas/aplicar_windows.py", "timbicas/icone-1024.png", "timbicas/timbicas-desk.svg", "timbicas/tema.py", "timbicas/logo.png"]
+    paths: [".github/workflows/windows.yml", ".github/workflows/ponte.yml", "timbicas/aplicar_windows.py", "timbicas/icone-1024.png", "timbicas/timbicas-desk.svg", "timbicas/tema.py", "timbicas/logo.png", "timbicas/logo_light.png", "timbicas/logo_dark.png"]
 
 env:
   RUSTDESK_TAG: "1.5.5"
