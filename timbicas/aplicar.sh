@@ -31,6 +31,14 @@ PY
 
   # (16/12) tema preto e amarelo, modo escuro padrão, sem "Powered by RustDesk" (mesmo arquivo do Windows)
   python3 "$AQUI/tema.py"
+  # (16/12) Configurações do iPhone: sem a logo grande (já tem no topo)
+  python3 - <<'PY'
+import pathlib
+p = pathlib.Path("flutter/lib/mobile/pages/settings_page.dart"); t = p.read_text()
+a = "        Align(\n          alignment: Alignment.center,\n          child: loadLogo(),\n        )\n"
+assert t.count(a) == 1, "logo das configuracoes mudou"
+p.write_text(t.replace(a, "")); print("ok settings_page.dart: sem logo")
+PY
   # logo Timbicas + "Desk" no topo da tela inicial
   python3 - <<'PY'
 import pathlib
