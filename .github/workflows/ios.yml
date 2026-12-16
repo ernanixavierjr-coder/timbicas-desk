@@ -67,7 +67,7 @@ jobs:
   iphone:
     name: montar ipa
     needs: ponte
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - name: Baixar RustDesk oficial
