@@ -46,7 +46,7 @@ jobs:
         run: |
           cd $(dirname $(dirname $(which flutter)))
           if [ -f "$GITHUB_WORKSPACE/rd/.github/patches/flutter_3.24.4_dropdown_menu_enableFilter.diff" ]; then
-            git apply "$GITHUB_WORKSPACE/rd/.github/patches/flutter_3.24.4_dropdown_menu_enableFilter.diff"
+            if git apply --reverse --check "$GITHUB_WORKSPACE/rd/.github/patches/flutter_3.24.4_dropdown_menu_enableFilter.diff" 2>/dev/null; then echo "ajuste ja aplicado"; else git apply "$GITHUB_WORKSPACE/rd/.github/patches/flutter_3.24.4_dropdown_menu_enableFilter.diff"; fi
           fi
       - uses: lukka/run-vcpkg@v11
         with:
