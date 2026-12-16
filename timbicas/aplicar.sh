@@ -20,6 +20,27 @@ t = t.replace(a, "  runApp(App());\n  for (var i = 0; i < 60 && Get.context == n
 p.write_text(t); print("ok main.dart: espera a tela")
 PY
   cp "$AQUI/timbicas-desk.svg" flutter/assets/icon.svg
+
+  # (16/12) cara da Timbicas: barras e botões pretos no lugar do azul; logo + "Timbicas Desk" no topo
+  python3 - <<'PY'
+import pathlib
+p = pathlib.Path("flutter/lib/common.dart"); t = p.read_text()
+for a, b in [("Color(0xFF0071FF)", "Color(0xFF111111)"), ("Color(0x770071FF)", "Color(0x77111111)"),
+             ("Color(0xAA0071FF)", "Color(0xAA111111)"), ("Color(0xFF2C8CFF)", "Color(0xFF111111)"),
+             ("primary: Colors.blue", "primary: Color(0xFF111111)")]:
+    assert a in t, a
+    t = t.replace(a, b)
+a = "    appBarTheme: AppBarTheme(\n      shadowColor: Colors.transparent,\n    ),"
+assert t.count(a) == 2, "appBarTheme mudou"
+t = t.replace(a, "    appBarTheme: AppBarTheme(\n      shadowColor: Colors.transparent,\n      backgroundColor: Color(0xFF000000),\n      foregroundColor: Colors.white,\n    ),")
+p.write_text(t); print("ok common.dart: preto no lugar do azul")
+p = pathlib.Path("flutter/lib/mobile/pages/home_page.dart"); t = p.read_text()
+a = "    return Text(bind.mainGetAppNameSync());\n  }\n}"
+assert t.count(a) == 1, "titulo mudou"
+t = t.replace(a, "    return Row(mainAxisSize: MainAxisSize.min, children: [\n      SvgPicture.asset('assets/icon.svg', width: 30, height: 30),\n      const SizedBox(width: 10),\n      const Text('Timbicas Desk'),\n    ]);\n  }\n}")
+t = "import 'package:flutter_svg/flutter_svg.dart';\n" + t
+p.write_text(t); print("ok home_page.dart: logo e nome")
+PY
   P=flutter/ios/Runner/Info.plist
   /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Timbicas Desk" "$P"
   /usr/libexec/PlistBuddy -c "Set :CFBundleName Timbicas Desk" "$P"
