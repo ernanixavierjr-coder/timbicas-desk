@@ -29,19 +29,11 @@ PY
   sed -i '' -e 's|<color key="backgroundColor" systemColor="systemBackgroundColor"/>|<color key="backgroundColor" red="0" green="0" blue="0" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>|' -e 's|<image name="LaunchImage" width="168" height="185"/>|<image name="LaunchImage" width="240" height="60"/>|' "$SB"
   grep -c 'red="0" green="0" blue="0"' "$SB"
 
-  # (16/12) cara da Timbicas: barras e botões pretos no lugar do azul; logo + "Timbicas Desk" no topo
+  # (16/12) tema preto e amarelo, modo escuro padrão, sem "Powered by RustDesk" (mesmo arquivo do Windows)
+  python3 "$AQUI/tema.py"
+  # logo Timbicas + "Desk" no topo da tela inicial
   python3 - <<'PY'
 import pathlib
-p = pathlib.Path("flutter/lib/common.dart"); t = p.read_text()
-for a, b in [("Color(0xFF0071FF)", "Color(0xFF111111)"), ("Color(0x770071FF)", "Color(0x77111111)"),
-             ("Color(0xAA0071FF)", "Color(0xAA111111)"), ("Color(0xFF2C8CFF)", "Color(0xFF111111)"),
-             ("primary: Colors.blue", "primary: Color(0xFF111111)")]:
-    assert a in t, a
-    t = t.replace(a, b)
-a = "    appBarTheme: AppBarTheme(\n      shadowColor: Colors.transparent,\n    ),"
-assert t.count(a) == 2, "appBarTheme mudou"
-t = t.replace(a, "    appBarTheme: AppBarTheme(\n      shadowColor: Colors.transparent,\n      backgroundColor: Color(0xFF000000),\n      foregroundColor: Colors.white,\n    ),")
-p.write_text(t); print("ok common.dart: preto no lugar do azul")
 p = pathlib.Path("flutter/lib/mobile/pages/home_page.dart"); t = p.read_text()
 a = "    return Text(bind.mainGetAppNameSync());\n  }\n}"
 assert t.count(a) == 1, "titulo mudou"

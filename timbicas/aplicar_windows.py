@@ -35,3 +35,6 @@ for arq, px in [("res/icon.png",512),("res/32x32.png",32),("res/64x64.png",64),(
     red.resize((px,px), Image.LANCZOS).save(arq); print("ok", arq)
 for svg in ["flutter/assets/icon.svg", "res/logo.svg", "res/scalable.svg"]:
     shutil.copy(AQUI / "timbicas-desk.svg", svg); print("ok", svg)
+
+# tema preto e amarelo, barra preta, modo escuro padrão, logo no lugar do "Powered by RustDesk"
+import runpy; runpy.run_path(str(AQUI / "tema.py"))
